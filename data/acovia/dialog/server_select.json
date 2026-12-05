@@ -29,7 +29,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_server set 1"
+        "command": "trigger command_poi set 96"
       }
     },
     {
@@ -44,7 +44,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_server set 2"
+        "command": "trigger command_poi set 97"
       }
     }
   ],

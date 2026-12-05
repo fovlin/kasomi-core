@@ -29,7 +29,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 1"
+        "command": "trigger command_poi set 64"
       }
     },
     {
@@ -44,7 +44,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 2"
+        "command": "trigger command_poi set 65"
       }
     },
     {
@@ -59,7 +59,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 3"
+        "command": "trigger command_poi set 66"
       }
     },
     {
@@ -74,7 +74,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 4"
+        "command": "trigger command_poi set 67"
       }
     },
     {
@@ -89,7 +89,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 5"
+        "command": "trigger command_poi set 68"
       }
     },
     {
@@ -104,7 +104,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 6"
+        "command": "trigger command_poi set 69"
       }
     },
     {
@@ -119,7 +119,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 7"
+        "command": "trigger command_poi set 70"
       }
     },
     {
@@ -134,7 +134,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 8"
+        "command": "trigger command_poi set 71"
       }
     },
     {
@@ -149,7 +149,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 9"
+        "command": "trigger command_poi set 72"
       }
     },
     {
@@ -164,7 +164,7 @@
       "width": 120,
       "action": {
         "type": "run_command",
-        "command": "trigger acovia_job set 10"
+        "command": "trigger command_poi set 95"
       }
     }
   ],

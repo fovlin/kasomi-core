@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "trigger_command_poi": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "type": "minecraft:inverted",
+          "term": {
+            "type": "minecraft:entity_scores",
+            "entity": "this",
+            "scores": {
+              "command_poi": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "acovia:hook/advancement/trigger_command_poi"
+  }
+}

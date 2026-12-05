@@ -4,6 +4,33 @@ Kasomi 生存服务器核心数据包。提供「控制面板」物品、职业�
 
 写法参考 `acovia-studio/acovia-core` 与 `acovia-studio/acovia-login`：使用 advancement 作为事件钩子、scoreboard 做状态判断、dialog 做 UI、item components 定义物品。
 
+## 单分发架构
+
+只保留一条 tick advancement：
+
+```text
+acovia:tick_listener/trigger_command_poi
+```
+
+它只在 `command_poi` 不是稳态 `1` 时触发，由：
+
+```text
+acovia:hook/advancement/trigger_command_poi
+```
+
+统一分发，`return run function` 立即返回，命令函数执行完把分数重置为 `1`。
+
+每个功能区占 32 个数字：
+
+| 范围 | 区域 | 值 |
+|---:|---|---|
+| `0..31` | 玩家状态 | `0` 新玩家；`1` 已初始化；`2..31` 预留 |
+| `32..63` | 控制面板 | `32` 恢复面板；`33..63` 预留 |
+| `64..95` | 职业 | `64..72` 当前九个职业；`73..94` 未来职业；`95` 退出职业 |
+| `96..127` | 服务器 | `96` Acovia；`97` 登录服；`98..127` 预留 |
+
+新玩家没有分数时，tick advancement 的 inverted predicate 会匹配；dispatcher 先 `add 0`，再走 `initialize_player`。
+
 ## 安装
 
 1. 把 `kasomi-core` 文件夹（或压缩后的 `kasomi-core.zip`）放进：
@@ -69,17 +96,19 @@ execute as @a[team=job_miner] run ...
 
 ## 职业分类
 
-| 职业 | 玩法分类 | 队伍 | 前缀 |
-|---|---|---|---|
-| 战士 | 战斗 | `job_warrior` | `[战士]` |
-| 矿工 | 采集 | `job_miner` | `[矿工]` |
-| 农夫 | 生产 | `job_farmer` | `[农夫]` |
-| 渔夫 | 生产 | `job_fisher` | `[渔夫]` |
-| 建筑师 | 建造 | `job_builder` | `[建筑师]` |
-| 红石师 | 建造 | `job_redstone` | `[红石师]` |
-| 探险家 | 探索 | `job_explorer` | `[探险家]` |
-| 商人 | 经营 | `job_trader` | `[商人]` |
-| 炼金师 | 辅助 | `job_alchemist` | `[炼金师]` |
+| 职业 | 玩法分类 | Command POI | 队伍 | 前缀 |
+|---|---|---|---:|---|
+| 战士 | 战斗 | `64` | `job_warrior` | `[战士]` |
+| 矿工 | 采集 | `65` | `job_miner` | `[矿工]` |
+| 农夫 | 生产 | `66` | `job_farmer` | `[农夫]` |
+| 渔夫 | 生产 | `67` | `job_fisher` | `[渔夫]` |
+| 建筑师 | 建造 | `68` | `job_builder` | `[建筑师]` |
+| 红石师 | 建造 | `69` | `job_redstone` | `[红石师]` |
+| 探险家 | 探索 | `70` | `job_explorer` | `[探险家]` |
+| 商人 | 经营 | `71` | `job_trader` | `[商人]` |
+| 炼金师 | 辅助 | `72` | `job_alchemist` | `[炼金师]` |
+
+`95` 是「退出当前职业」；`73..94` 预留给以后新增职业。
 
 职业对话框里也有「退出当前职业」，会离开当前队伍并移除聊天/Tab/头顶前缀。
 
@@ -92,7 +121,7 @@ execute as @a[team=job_miner] run ...
 | Acovia | `calc.acovia.net:20500` | 建筑服 / 严格规则 |
 | 登录服 | `calc.acovia.net:10500` | 返回登录大厅 |
 
-切换由 `trigger` + tick advancement 执行，避免普通玩家直接运行 `/transfer` 的权限问题。由于 `/transfer` 需要权限等级 3，服务器必须在 `server.properties` 中设置 `function-permission-level=3`。
+切换由 `trigger command_poi` + 单 tick 分发执行，避免普通玩家直接运行 `/transfer` 的权限问题。由于 `/transfer` 需要权限等级 3，服务器必须在 `server.properties` 中设置 `function-permission-level=3`。
 
 ## 文件结构
 
@@ -106,10 +135,7 @@ kasomi-core/
     └── acovia/
         ├── advancement/
         │   ├── item_hook/use_control_panel.json
-        │   ├── recipe_unlock/control_panel.json
-        │   └── tick_listener/
-        │       ├── selected_job.json
-        │       └── selected_server.json
+        │   └── tick_listener/trigger_command_poi.json
         ├── dialog/
         │   ├── menu.json
         │   ├── job_select.json
@@ -120,17 +146,22 @@ kasomi-core/
         │   ├── cycle/clear_hook.mcfunction
         │   ├── item/give_control_panel.mcfunction
         │   ├── item/restore_mainhand.mcfunction
+        │   ├── item/restore_slot.mcfunction
         │   ├── item/restore_offhand.mcfunction
-        │   ├── item/restore_scheduled.mcfunction
-        │   ├── item/restore_pending.mcfunction
         │   ├── hook/advancement/
         │   │   ├── use_control_panel.mcfunction
-        │   │   ├── select_job.mcfunction
-        │   │   └── transfer_server.mcfunction
+        │   │   └── trigger_command_poi.mcfunction
         │   ├── job/
         │   │   ├── setup.mcfunction
         │   │   ├── leave.mcfunction
         │   │   └── set/*.mcfunction
+        │   ├── poi_command/
+        │   │   ├── initialize_player.mcfunction
+        │   │   ├── reserved_state.mcfunction
+        │   │   ├── restore_control_panel.mcfunction
+        │   │   ├── select_*.mcfunction
+        │   │   ├── leave_job.mcfunction
+        │   │   └── switch_to_*.mcfunction
         │   └── transfer/
         │       ├── acovia.mcfunction
         │       └── login.mcfunction
@@ -149,15 +180,16 @@ kasomi-core/
 
 ### 改职业保存逻辑
 
-编辑 `data/acovia/function/hook/advancement/select_job.mcfunction` 和 `data/acovia/function/job/set/*.mcfunction`。
+编辑 `data/acovia/function/poi_command/select_*.mcfunction` 和 `data/acovia/function/job/set/*.mcfunction`。
 
 如果增加职业，还要同步修改：
 
-- `job_select.json` 的按钮
-- `select_job.mcfunction` 的分支
+- `job_select.json` 的按钮（`trigger command_poi set 73..94` 里下一个空位）
+- `hook/advancement/trigger_command_poi.mcfunction` 的分支
+- 新增 `poi_command/select_<job>.mcfunction`
 - `job/set/<job>.mcfunction` 的 `team join`
 - `job/setup.mcfunction` 里新增队伍、前缀（color 保持 reset）
-- `tick_listener/selected_job.json` 的 `max` 值
+- `job/leave.mcfunction` 里新增该队伍的离开检查
 
 ### 改服务器地址
 
@@ -177,6 +209,8 @@ kasomi-core/
 - `data/acovia/function/item/restore_mainhand.mcfunction`
 - `data/acovia/function/item/restore_offhand.mcfunction`
 
+主手/副手恢复使用 `item replace` 内联组件；背包回退使用 `loot give`。
+
 如果改的是底材物品或 `custom_data`，还要同步修改：
 
 - `data/acovia/advancement/item_hook/use_control_panel.json`
@@ -185,7 +219,7 @@ kasomi-core/
 
 ## 说明
 
-- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。因为 consume 发生在 hook 之后，直接替换会被吞掉；所以 hook 里只记录使用的手，并用 `schedule function ... 1t` 做一次性延迟，下一 tick 再用 `item replace` 补回**原手槽位**。不是每 tick 轮询。
+- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。hook 会立即打开菜单并记录使用的手；因为 consume 发生在 hook 之后，恢复通过 `command_poi=32` 交给单 tick 分发，下一 tick 用 `item replace` 补回**原手/副手槽位**，都不匹配时用 `loot give` 进背包。`acovia_restore`：`1` 主手、`2` 副手、`3` 都不匹配（直接给到背包）、`4` 双手都有。不是每 tick 轮询。
 - `load` 会把 `sendCommandFeedback` 设为 `false`，用于隐藏菜单按钮 `trigger` 命令的聊天反馈；如果服务器需要命令反馈，可改回 `true`。
 - `/transfer` 需要 `server.properties` 中的 `function-permission-level=3`；这是原版命令权限限制，不是数据包能绕过的。
 - 版本按参考数据包使用 pack format `121`（Minecraft 26.x）。
