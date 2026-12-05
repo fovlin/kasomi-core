@@ -19,32 +19,32 @@
   "actions": [
     {
       "label": {
-        "text": "Acovia",
-        "color": "aqua"
-      },
-      "tooltip": {
-        "text": "calc.acovia.net:20500 · 建筑与严格规则",
-        "color": "gray"
-      },
-      "width": 120,
-      "action": {
-        "type": "run_command",
-        "command": "trigger command_poi set 96"
-      }
-    },
-    {
-      "label": {
         "text": "登录服",
         "color": "yellow"
       },
       "tooltip": {
-        "text": "calc.acovia.net:10500 · 返回登录大厅",
+        "text": "返回登录大厅",
         "color": "gray"
       },
       "width": 120,
       "action": {
         "type": "run_command",
         "command": "trigger command_poi set 97"
+      }
+    },
+    {
+      "label": {
+        "text": "Acovia",
+        "color": "aqua"
+      },
+      "tooltip": {
+        "text": "建筑与严格规则",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger command_poi set 96"
       }
     }
   ],
