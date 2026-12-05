@@ -1,1 +1,1 @@
-item replace entity @s weapon.offhand with minecraft:nether_star[minecraft:item_name={text:"控制面板",color:"gold",bold:true},minecraft:lore=[{text:"右键打开 Kasomi 控制面板",color:"gray",italic:false},{text:"职业 · 切换服务器",color:"dark_gray",italic:false}],minecraft:rarity="rare",minecraft:max_stack_size=1,minecraft:enchantment_glint_override=true,minecraft:consumable={animation:"none",sound:"minecraft:item.book.page_turn",has_consume_particles:false,consume_seconds:0},minecraft:custom_data={"acovia:control_panel":true}]
+loot replace entity @s weapon.offhand loot acovia:item/control_panel

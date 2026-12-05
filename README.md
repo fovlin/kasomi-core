@@ -211,7 +211,7 @@ kasomi-core/
 - `data/acovia/function/item/restore_mainhand.mcfunction`
 - `data/acovia/function/item/restore_offhand.mcfunction`
 
-主手/副手恢复使用 `item replace` 内联组件；背包回退使用 `loot give`。
+主手/副手恢复使用 `loot replace ... weapon.mainhand|weapon.offhand` 读取同一个战利品表；背包回退使用 `loot give`。
 
 如果改的是底材物品或 `custom_data`，还要同步修改：
 
@@ -221,7 +221,7 @@ kasomi-core/
 
 ## 说明
 
-- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。hook 会立即打开菜单并记录使用的手；因为 consume 发生在 hook 之后，恢复通过 `command_poi=32` 交给单 tick 分发，`command_poi=32` 会 `schedule` 1t 后恢复；下一 tick 用 `item replace` 补回**原手/副手槽位**，都不匹配时用 `loot give` 进背包。`acovia_restore`：`1` 主手、`2` 副手、`3` 都不匹配（直接给到背包）、`4` 双手都有。不是每 tick 轮询。
+- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。hook 会立即打开菜单并记录使用的手；因为 consume 发生在 hook 之后，恢复通过 `command_poi=32` 交给单 tick 分发，`command_poi=32` 会 `schedule` 1t 后恢复；下一 tick 用 `loot replace` 补回**原手/副手槽位**，都不匹配时用 `loot give` 进背包。`acovia_restore`：`1` 主手、`2` 副手、`3` 都不匹配（直接给到背包）、`4` 双手都有。不是每 tick 轮询。
 - `load` 会把 `sendCommandFeedback` 设为 `false`，用于隐藏菜单按钮 `trigger` 命令的聊天反馈；如果服务器需要命令反馈，可改回 `true`。
 - `/transfer` 需要 `server.properties` 中的 `function-permission-level=3`；这是原版命令权限限制，不是数据包能绕过的。
 - 版本按参考数据包使用 pack format `121`（Minecraft 26.x）。
