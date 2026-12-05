@@ -25,7 +25,7 @@ acovia:hook/advancement/trigger_command_poi
 | 范围 | 区域 | 值 |
 |---:|---|---|
 | `0..31` | 玩家状态 | `0` 新玩家；`1` 已初始化；`2..31` 预留 |
-| `32..63` | 控制面板 | `32..63` 预留 |
+| `32..63` | 控制面板 | `32` 主手；`33` 副手；`34` 背包回退；`35..63` 预留 |
 | `64..95` | 职业 | `64..72` 当前九个职业；`73..94` 未来职业；`95` 退出职业 |
 | `96..127` | 服务器 | `96` Acovia；`97` 登录服；`98..127` 预留 |
 
@@ -134,10 +134,7 @@ kasomi-core/
     │   └── tags/function/load.json
     └── acovia/
         ├── advancement/
-        │   ├── item_hook/
-        │   │   ├── use_control_panel_mainhand.json
-        │   │   ├── use_control_panel_offhand.json
-        │   │   └── use_control_panel_fallback.json
+        │   ├── item_hook/use_control_panel.json
         │   └── tick_listener/trigger_command_poi.json
         ├── dialog/
         │   ├── menu.json
@@ -147,18 +144,9 @@ kasomi-core/
         ├── function/
         │   ├── load.mcfunction
         │   ├── cycle/clear_hook.mcfunction
-        │   ├── item/
-        │   │   ├── give_control_panel.mcfunction
-        │   │   ├── restore_mainhand.mcfunction
-        │   │   ├── restore_offhand.mcfunction
-        │   │   ├── restore_inventory.mcfunction
-        │   │   ├── restore_mainhand_scheduled.mcfunction
-        │   │   ├── restore_offhand_scheduled.mcfunction
-        │   │   └── restore_inventory_scheduled.mcfunction
+        │   ├── item/give_control_panel.mcfunction
         │   ├── hook/advancement/
-        │   │   ├── use_control_panel_mainhand.mcfunction
-        │   │   ├── use_control_panel_offhand.mcfunction
-        │   │   ├── use_control_panel_fallback.mcfunction
+        │   │   ├── use_control_panel.mcfunction
         │   │   └── trigger_command_poi.mcfunction
         │   ├── job/
         │   │   ├── setup.mcfunction
@@ -167,6 +155,9 @@ kasomi-core/
         │   ├── poi_command/
         │   │   ├── initialize_player.mcfunction
         │   │   ├── reserved_state.mcfunction
+        │   │   ├── restore_mainhand.mcfunction
+        │   │   ├── restore_offhand.mcfunction
+        │   │   ├── restore_inventory.mcfunction
         │   │   ├── select_*.mcfunction
         │   │   ├── leave_job.mcfunction
         │   │   └── switch_to_*.mcfunction
@@ -215,19 +206,17 @@ kasomi-core/
 - `data/acovia/recipe/control_panel.json`
 - `data/acovia/loot_table/item/control_panel.json`
 
-三个 `use_control_panel_*` advancement 只负责分类和调度；恢复函数仍从同一个战利品表 `loot replace` / `loot give`。
+右键 hook 只负责把 `command_poi` 设为 `32/33/34`；`poi_command/restore_*` 从同一个战利品表 `loot replace` / `loot give`。
 
 如果改的是底材物品或 `custom_data`，还要同步修改：
 
-- `data/acovia/advancement/item_hook/use_control_panel_mainhand.json`
-- `data/acovia/advancement/item_hook/use_control_panel_offhand.json`
-- `data/acovia/advancement/item_hook/use_control_panel_fallback.json`
+- `data/acovia/advancement/item_hook/use_control_panel.json`
 - `data/acovia/predicate/has_control_panel_mainhand.json`
 - `data/acovia/predicate/has_control_panel_offhand.json`
 
 ## 说明
 
-- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。三个 advancement 在触发时按 `has_control_panel_mainhand` / `has_control_panel_offhand` 分类为主手、副手或 fallback，然后 `schedule` 下一 tick 的恢复函数；调度函数按 advancement criterion 找到玩家，`loot replace` / `loot give` 后再 revoke。没有 `acovia_restore` 计分板，也没有 tag 或每 tick 轮询。`consume_item` 是事件驱动的，只有真正消耗物品时才评估这三个 advancement。
+- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。hook 按 `has_control_panel_mainhand` / `has_control_panel_offhand` 把 `command_poi` 设为 `32` 主手、`33` 副手、`34` 背包回退，然后打开菜单；单 tick 分发器调用 `poi_command/restore_*` 恢复。复用现有 `command_poi`，没有 `acovia_restore`、tag 或额外轮询。
 - `load` 会把 `sendCommandFeedback` 设为 `false`，用于隐藏菜单按钮 `trigger` 命令的聊天反馈；如果服务器需要命令反馈，可改回 `true`。
 - `/transfer` 需要 `server.properties` 中的 `function-permission-level=3`；这是原版命令权限限制，不是数据包能绕过的。
 - 版本按参考数据包使用 pack format `121`（Minecraft 26.x）。
