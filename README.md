@@ -134,7 +134,10 @@ kasomi-core/
     │   └── tags/function/load.json
     └── acovia/
         ├── advancement/
-        │   ├── item_hook/use_control_panel.json
+        │   ├── item_hook/
+        │   │   ├── use_control_panel_mainhand.json
+        │   │   ├── use_control_panel_offhand.json
+        │   │   └── use_control_panel_fallback.json
         │   └── tick_listener/trigger_command_poi.json
         ├── dialog/
         │   ├── menu.json
@@ -144,9 +147,18 @@ kasomi-core/
         ├── function/
         │   ├── load.mcfunction
         │   ├── cycle/clear_hook.mcfunction
-        │   ├── item/give_control_panel.mcfunction
+        │   ├── item/
+        │   │   ├── give_control_panel.mcfunction
+        │   │   ├── restore_mainhand.mcfunction
+        │   │   ├── restore_offhand.mcfunction
+        │   │   ├── restore_inventory.mcfunction
+        │   │   ├── restore_mainhand_scheduled.mcfunction
+        │   │   ├── restore_offhand_scheduled.mcfunction
+        │   │   └── restore_inventory_scheduled.mcfunction
         │   ├── hook/advancement/
-        │   │   ├── use_control_panel.mcfunction
+        │   │   ├── use_control_panel_mainhand.mcfunction
+        │   │   ├── use_control_panel_offhand.mcfunction
+        │   │   ├── use_control_panel_fallback.mcfunction
         │   │   └── trigger_command_poi.mcfunction
         │   ├── job/
         │   │   ├── setup.mcfunction
@@ -203,17 +215,19 @@ kasomi-core/
 - `data/acovia/recipe/control_panel.json`
 - `data/acovia/loot_table/item/control_panel.json`
 
-恢复时 hook 直接从同一个战利品表 `loot replace` 到原手/副手槽位，不再单独维护恢复函数。
+三个 `use_control_panel_*` advancement 只负责分类和调度；恢复函数仍从同一个战利品表 `loot replace` / `loot give`。
 
 如果改的是底材物品或 `custom_data`，还要同步修改：
 
-- `data/acovia/advancement/item_hook/use_control_panel.json`
+- `data/acovia/advancement/item_hook/use_control_panel_mainhand.json`
+- `data/acovia/advancement/item_hook/use_control_panel_offhand.json`
+- `data/acovia/advancement/item_hook/use_control_panel_fallback.json`
 - `data/acovia/predicate/has_control_panel_mainhand.json`
 - `data/acovia/predicate/has_control_panel_offhand.json`
 
 ## 说明
 
-- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。hook 在触发时用 `has_control_panel_mainhand` / `has_control_panel_offhand` 判断哪只手拿着面板，并立即 `loot replace` 回原槽位，然后打开菜单。26.3 的 `CONSUME_ITEM` 在 `stack.consume(1)` 之前触发，且这里替换的是槽位对象，所以恢复的物品不会被随后的 consume 吞掉。没有 `acovia_restore` 计分板、`schedule` 或每 tick 轮询。
+- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。三个 advancement 在触发时按 `has_control_panel_mainhand` / `has_control_panel_offhand` 分类为主手、副手或 fallback，然后 `schedule` 下一 tick 的恢复函数；调度函数按 advancement criterion 找到玩家，`loot replace` / `loot give` 后再 revoke。没有 `acovia_restore` 计分板，也没有 tag 或每 tick 轮询。`consume_item` 是事件驱动的，只有真正消耗物品时才评估这三个 advancement。
 - `load` 会把 `sendCommandFeedback` 设为 `false`，用于隐藏菜单按钮 `trigger` 命令的聊天反馈；如果服务器需要命令反馈，可改回 `true`。
 - `/transfer` 需要 `server.properties` 中的 `function-permission-level=3`；这是原版命令权限限制，不是数据包能绕过的。
 - 版本按参考数据包使用 pack format `121`（Minecraft 26.x）。

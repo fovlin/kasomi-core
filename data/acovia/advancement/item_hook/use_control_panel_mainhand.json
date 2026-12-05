@@ -1,0 +1,36 @@
+{
+  "criteria": {
+    "use_mainhand": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:nether_star",
+          "components": {
+            "minecraft:custom_data": {
+              "acovia:control_panel": true
+            }
+          }
+        },
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "minecraft:nether_star",
+                "components": {
+                  "minecraft:custom_data": {
+                    "acovia:control_panel": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "acovia:hook/advancement/use_control_panel_mainhand"
+  }
+}
