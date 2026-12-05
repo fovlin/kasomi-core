@@ -25,7 +25,7 @@ acovia:hook/advancement/trigger_command_poi
 | 范围 | 区域 | 值 |
 |---:|---|---|
 | `0..31` | 玩家状态 | `0` 新玩家；`1` 已初始化；`2..31` 预留 |
-| `32..63` | 控制面板 | `32` 恢复面板；`33..63` 预留 |
+| `32..63` | 控制面板 | `32..63` 预留 |
 | `64..95` | 职业 | `64..72` 当前九个职业；`73..94` 未来职业；`95` 退出职业 |
 | `96..127` | 服务器 | `96` Acovia；`97` 登录服；`98..127` 预留 |
 
@@ -145,11 +145,6 @@ kasomi-core/
         │   ├── load.mcfunction
         │   ├── cycle/clear_hook.mcfunction
         │   ├── item/give_control_panel.mcfunction
-        │   ├── item/restore_mainhand.mcfunction
-        │   ├── item/restore_offhand.mcfunction
-        │   ├── item/restore_inventory.mcfunction
-        │   ├── item/restore_scheduled.mcfunction
-        │   ├── item/restore_pending.mcfunction
         │   ├── hook/advancement/
         │   │   ├── use_control_panel.mcfunction
         │   │   └── trigger_command_poi.mcfunction
@@ -160,7 +155,6 @@ kasomi-core/
         │   ├── poi_command/
         │   │   ├── initialize_player.mcfunction
         │   │   ├── reserved_state.mcfunction
-        │   │   ├── restore_control_panel.mcfunction
         │   │   ├── select_*.mcfunction
         │   │   ├── leave_job.mcfunction
         │   │   └── switch_to_*.mcfunction
@@ -204,14 +198,12 @@ kasomi-core/
 
 ### 改控制面板物品
 
-同时修改这几处，保持组件一致：
+同时修改这两处，保持组件一致：
 
 - `data/acovia/recipe/control_panel.json`
 - `data/acovia/loot_table/item/control_panel.json`
-- `data/acovia/function/item/restore_mainhand.mcfunction`
-- `data/acovia/function/item/restore_offhand.mcfunction`
 
-主手/副手恢复使用 `loot replace ... weapon.mainhand|weapon.offhand` 读取同一个战利品表；背包回退使用 `loot give`。
+恢复时 hook 直接从同一个战利品表 `loot replace` 到原手/副手槽位，不再单独维护恢复函数。
 
 如果改的是底材物品或 `custom_data`，还要同步修改：
 
@@ -221,7 +213,7 @@ kasomi-core/
 
 ## 说明
 
-- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。hook 会立即打开菜单并记录使用的手；因为 consume 发生在 hook 之后，恢复通过 `command_poi=32` 交给单 tick 分发，`command_poi=32` 会 `schedule` 1t 后恢复；下一 tick 用 `loot replace` 补回**原手/副手槽位**，都不匹配时用 `loot give` 进背包。`acovia_restore`：`1` 主手、`2` 副手、`3` 都不匹配（直接给到背包）、`4` 双手都有。不是每 tick 轮询。
+- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。hook 在触发时用 `has_control_panel_mainhand` / `has_control_panel_offhand` 判断哪只手拿着面板，并立即 `loot replace` 回原槽位，然后打开菜单。26.3 的 `CONSUME_ITEM` 在 `stack.consume(1)` 之前触发，且这里替换的是槽位对象，所以恢复的物品不会被随后的 consume 吞掉。没有 `acovia_restore` 计分板、`schedule` 或每 tick 轮询。
 - `load` 会把 `sendCommandFeedback` 设为 `false`，用于隐藏菜单按钮 `trigger` 命令的聊天反馈；如果服务器需要命令反馈，可改回 `true`。
 - `/transfer` 需要 `server.properties` 中的 `function-permission-level=3`；这是原版命令权限限制，不是数据包能绕过的。
 - 版本按参考数据包使用 pack format `121`（Minecraft 26.x）。
