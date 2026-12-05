@@ -1,0 +1,188 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "选择职业",
+    "color": "aqua",
+    "bold": true
+  },
+  "external_title": "职业",
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": {
+        "text": "按 MC 玩法分类：战斗、采集、生产、建造、探索、经营、辅助。",
+        "color": "gray"
+      },
+      "width": 320
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "战士",
+        "color": "red"
+      },
+      "tooltip": {
+        "text": "战斗玩法：近战、PVP、怪物讨伐",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "矿工",
+        "color": "gray"
+      },
+      "tooltip": {
+        "text": "采集玩法：挖矿、洞穴、矿物",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 2"
+      }
+    },
+    {
+      "label": {
+        "text": "农夫",
+        "color": "green"
+      },
+      "tooltip": {
+        "text": "生产玩法：种植、畜牧、食物",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 3"
+      }
+    },
+    {
+      "label": {
+        "text": "渔夫",
+        "color": "blue"
+      },
+      "tooltip": {
+        "text": "生产玩法：钓鱼、海洋、补给",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 4"
+      }
+    },
+    {
+      "label": {
+        "text": "建筑师",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "建造玩法：建筑、装饰、地形",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 5"
+      }
+    },
+    {
+      "label": {
+        "text": "红石师",
+        "color": "dark_red"
+      },
+      "tooltip": {
+        "text": "建造玩法：红石、自动化、机械",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 6"
+      }
+    },
+    {
+      "label": {
+        "text": "探险家",
+        "color": "light_purple"
+      },
+      "tooltip": {
+        "text": "探索玩法：遗迹、下界、末地",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 7"
+      }
+    },
+    {
+      "label": {
+        "text": "商人",
+        "color": "gold"
+      },
+      "tooltip": {
+        "text": "经营玩法：村民交易、经济",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 8"
+      }
+    },
+    {
+      "label": {
+        "text": "炼金师",
+        "color": "dark_purple"
+      },
+      "tooltip": {
+        "text": "辅助玩法：酿造、附魔、团队支援",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 9"
+      }
+    },
+    {
+      "label": {
+        "text": "退出当前职业",
+        "color": "red"
+      },
+      "tooltip": {
+        "text": "离开当前职业队伍，移除聊天前缀。",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_job set 10"
+      }
+    }
+  ],
+  "columns": 2,
+  "pause": false,
+  "exit_action": {
+    "label": {
+      "text": "返回主菜单",
+      "color": "white"
+    },
+    "tooltip": {
+      "text": "回到控制面板。",
+      "color": "gray"
+    },
+    "width": 120,
+    "action": {
+      "type": "show_dialog",
+      "dialog": "acovia:menu"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "Kasomi 控制面板",
+    "color": "gold",
+    "bold": true
+  },
+  "external_title": "控制面板",
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": {
+        "text": "选择要打开的功能。",
+        "color": "gray"
+      },
+      "width": 260
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "职业",
+        "color": "aqua"
+      },
+      "tooltip": {
+        "text": "按 MC 玩法分类选择职业。",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "show_dialog",
+        "dialog": "acovia:job_select"
+      }
+    },
+    {
+      "label": {
+        "text": "切换服务器",
+        "color": "green"
+      },
+      "tooltip": {
+        "text": "前往 Acovia 或登录服。",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "show_dialog",
+        "dialog": "acovia:server_select"
+      }
+    }
+  ],
+  "columns": 2,
+  "pause": false,
+  "exit_action": {
+    "label": {
+      "text": "关闭"
+    },
+    "width": 120
+  }
+}

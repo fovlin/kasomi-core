@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "selected_server": {
+      "trigger": "minecraft:tick",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_scores",
+          "entity": "this",
+          "scores": {
+            "acovia_server": {
+              "min": 1,
+              "max": 2
+            }
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "acovia:hook/advancement/transfer_server"
+  }
+}

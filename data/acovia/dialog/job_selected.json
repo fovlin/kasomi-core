@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:notice",
+  "title": {
+    "text": "职业已更新",
+    "color": "green",
+    "bold": true
+  },
+  "external_title": "职业",
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": {
+        "text": "你的职业已保存。再次打开控制面板即可更改。",
+        "color": "gray"
+      },
+      "width": 120
+    }
+  ],
+  "action": {
+    "label": {
+      "text": "好的",
+      "color": "green"
+    },
+    "width": 120
+  },
+  "pause": false
+}

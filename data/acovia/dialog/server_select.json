@@ -1,0 +1,68 @@
+{
+  "type": "minecraft:multi_action",
+  "title": {
+    "text": "切换服务器",
+    "color": "green",
+    "bold": true
+  },
+  "external_title": "切换服务器",
+  "body": [
+    {
+      "type": "minecraft:plain_message",
+      "contents": {
+        "text": "选择要前往的服务器。",
+        "color": "gray"
+      },
+      "width": 280
+    }
+  ],
+  "actions": [
+    {
+      "label": {
+        "text": "Acovia",
+        "color": "aqua"
+      },
+      "tooltip": {
+        "text": "calc.acovia.net:20500 · 建筑与严格规则",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_server set 1"
+      }
+    },
+    {
+      "label": {
+        "text": "登录服",
+        "color": "yellow"
+      },
+      "tooltip": {
+        "text": "calc.acovia.net:10500 · 返回登录大厅",
+        "color": "gray"
+      },
+      "width": 120,
+      "action": {
+        "type": "run_command",
+        "command": "trigger acovia_server set 2"
+      }
+    }
+  ],
+  "columns": 2,
+  "pause": false,
+  "exit_action": {
+    "label": {
+      "text": "返回主菜单",
+      "color": "white"
+    },
+    "tooltip": {
+      "text": "回到控制面板。",
+      "color": "gray"
+    },
+    "width": 120,
+    "action": {
+      "type": "show_dialog",
+      "dialog": "acovia:menu"
+    }
+  }
+}
