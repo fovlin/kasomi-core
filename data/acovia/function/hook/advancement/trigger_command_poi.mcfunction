@@ -1,5 +1,4 @@
 advancement revoke @s only acovia:tick_listener/trigger_command_poi
-scoreboard players add @s command_poi 0
 scoreboard players enable @s command_poi
 
 execute if score @s command_poi matches 0 run return run function acovia:poi_command/initialize_player
@@ -15,7 +14,5 @@ execute if score @s command_poi matches 72 run return run function acovia:poi_co
 execute if score @s command_poi matches 95 run return run function acovia:poi_command/leave_job
 execute if score @s command_poi matches 96 run return run function acovia:poi_command/switch_to_acovia
 execute if score @s command_poi matches 97 run return run function acovia:poi_command/switch_to_login
-
-execute if score @s command_poi matches 2..127 run return run function acovia:poi_command/reserved_state
 
 function acovia:poi_command/reserved_state
