@@ -3,9 +3,6 @@ scoreboard players add @s command_poi 0
 scoreboard players enable @s command_poi
 
 execute if score @s command_poi matches 0 run return run function acovia:poi_command/initialize_player
-execute if score @s command_poi matches 32 run return run function acovia:poi_command/restore_mainhand
-execute if score @s command_poi matches 33 run return run function acovia:poi_command/restore_offhand
-execute if score @s command_poi matches 34 run return run function acovia:poi_command/restore_inventory
 execute if score @s command_poi matches 64 run return run function acovia:poi_command/select_warrior
 execute if score @s command_poi matches 65 run return run function acovia:poi_command/select_miner
 execute if score @s command_poi matches 66 run return run function acovia:poi_command/select_farmer

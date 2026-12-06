@@ -4,7 +4,6 @@
   "predicate": {
     "minecraft:equipment": {
       "offhand": {
-        "items": "minecraft:nether_star",
         "components": {
           "minecraft:custom_data": {
             "acovia:control_panel": true

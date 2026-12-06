@@ -25,7 +25,7 @@ acovia:hook/advancement/trigger_command_poi
 | 范围 | 区域 | 值 |
 |---:|---|---|
 | `0..31` | 玩家状态 | `0` 新玩家；`1` 已初始化；`2..31` 预留 |
-| `32..63` | 控制面板 | `32` 主手；`33` 副手；`34` 背包回退；`35..63` 预留 |
+| `32..63` | 控制面板（旧版占用，现已不用） | 全部预留 |
 | `64..95` | 职业 | `64..72` 当前九个职业；`73..94` 未来职业；`95` 退出职业 |
 | `96..127` | 服务器 | `96` Acovia；`97` 登录服；`98..127` 预留 |
 
@@ -145,6 +145,9 @@ kasomi-core/
         │   ├── load.mcfunction
         │   ├── cycle/clear_hook.mcfunction
         │   ├── item/give_control_panel.mcfunction
+        │   ├── item/arm_control_panel.mcfunction
+        │   ├── item/rearm_control_panel.mcfunction
+        │   ├── item_modifier/armed_control_panel.json
         │   ├── hook/advancement/
         │   │   ├── use_control_panel.mcfunction
         │   │   └── trigger_command_poi.mcfunction
@@ -155,9 +158,6 @@ kasomi-core/
         │   ├── poi_command/
         │   │   ├── initialize_player.mcfunction
         │   │   ├── reserved_state.mcfunction
-        │   │   ├── restore_mainhand.mcfunction
-        │   │   ├── restore_offhand.mcfunction
-        │   │   ├── restore_inventory.mcfunction
         │   │   ├── select_*.mcfunction
         │   │   ├── leave_job.mcfunction
         │   │   └── switch_to_*.mcfunction
@@ -206,17 +206,18 @@ kasomi-core/
 - `data/acovia/recipe/control_panel.json`
 - `data/acovia/loot_table/item/control_panel.json`
 
-右键 hook 只负责把 `command_poi` 设为 `32/33/34`；`poi_command/restore_*` 从同一个战利品表 `loot replace` / `loot give`。
+右键 hook 只打 `acovia_rearm` 标签、调度下一 tick 的 `rearm_control_panel`，然后打开菜单；`use_remainder` 先把一个缺少消耗组件的惰性副本放回原槽位，重激活函数再用 `acovia:armed_control_panel` 把组件补回去。
 
 如果改的是底材物品或 `custom_data`，还要同步修改：
 
 - `data/acovia/advancement/item_hook/use_control_panel.json`
 - `data/acovia/predicate/has_control_panel_mainhand.json`
 - `data/acovia/predicate/has_control_panel_offhand.json`
+- `data/acovia/item_modifier/armed_control_panel.json`
 
 ## 说明
 
-- 控制面板使用 `minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发器实现「右键物品」。hook 按 `has_control_panel_mainhand` / `has_control_panel_offhand` 把 `command_poi` 设为 `32` 主手、`33` 副手、`34` 背包回退，然后打开菜单；单 tick 分发器调用 `poi_command/restore_*` 恢复。复用现有 `command_poi`，没有 `acovia_restore`、tag 或额外轮询。
+- 控制面板是附魔书（无 stored enchantments），用 `minecraft:item_model` 渲染成下界之星，只靠 `acovia:control_panel` custom data 识别，不看物品 id。`minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发；`use_remainder` 在同槽位放回惰性副本，hook 打标签并调度下一 tick 的重激活函数把 `consumable` 和 `use_remainder` 补回去。面板不再占用 `command_poi`，也不依赖 `poi_command/restore_*`。如果面板因为离开手或玩家掉线而没有重激活，管理员可以执行 `function acovia:item/arm_control_panel` 手动恢复在线玩家手中的面板。
 - `load` 会把 `sendCommandFeedback` 设为 `false`，用于隐藏菜单按钮 `trigger` 命令的聊天反馈；如果服务器需要命令反馈，可改回 `true`。
 - `/transfer` 需要 `server.properties` 中的 `function-permission-level=3`；这是原版命令权限限制，不是数据包能绕过的。
 - 版本按参考数据包使用 pack format `121`（Minecraft 26.x）。
