@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:filtered",
+  "item_filter": {
+    "components": {
+      "minecraft:custom_data": {
+        "acovia:control_panel": true
+      }
+    }
+  },
+  "on_pass": "acovia:armed_control_panel"
+}

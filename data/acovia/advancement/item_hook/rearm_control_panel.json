@@ -1,0 +1,21 @@
+{
+  "criteria": {
+    "rearm_control_panel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "components": {
+              "minecraft:custom_data": {
+                "acovia:control_panel": true
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "acovia:hook/advancement/rearm_control_panel"
+  }
+}

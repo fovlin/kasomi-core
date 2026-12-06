@@ -135,6 +135,7 @@ kasomi-core/
     └── acovia/
         ├── advancement/
         │   ├── item_hook/use_control_panel.json
+        │   ├── item_hook/rearm_control_panel.json
         │   └── tick_listener/trigger_command_poi.json
         ├── dialog/
         │   ├── menu.json
@@ -146,10 +147,11 @@ kasomi-core/
         │   ├── cycle/clear_hook.mcfunction
         │   ├── item/give_control_panel.mcfunction
         │   ├── item/arm_control_panel.mcfunction
-        │   ├── item/rearm_control_panel.mcfunction
         │   ├── item_modifier/armed_control_panel.json
+        │   ├── item_modifier/rearm_control_panel.json
         │   ├── hook/advancement/
         │   │   ├── use_control_panel.mcfunction
+        │   │   ├── rearm_control_panel.mcfunction
         │   │   └── trigger_command_poi.mcfunction
         │   ├── job/
         │   │   ├── setup.mcfunction
@@ -165,9 +167,6 @@ kasomi-core/
         │       ├── acovia.mcfunction
         │       └── login.mcfunction
         ├── loot_table/item/control_panel.json
-        ├── predicate/
-        │   ├── has_control_panel_mainhand.json
-        │   └── has_control_panel_offhand.json
         └── recipe/control_panel.json
 ```
 
@@ -206,18 +205,18 @@ kasomi-core/
 - `data/acovia/recipe/control_panel.json`
 - `data/acovia/loot_table/item/control_panel.json`
 
-右键 hook 只打 `acovia_rearm` 标签、调度下一 tick 的 `rearm_control_panel`，然后打开菜单；`use_remainder` 先把一个缺少消耗组件的惰性副本放回原槽位，重激活函数再用 `acovia:armed_control_panel` 把组件补回去。
+右键 hook 只打开菜单；`use_remainder` 先把一个同 custom data、但没有 `consumable` / `use_remainder` 的未 armed 副本放回原槽位，同一 tick 内的 `inventory_changed` 钩子用 `acovia:rearm_control_panel`（`minecraft:filtered`）把整个背包里的控制面板补回 armed 状态。
 
 如果改的是底材物品或 `custom_data`，还要同步修改：
 
 - `data/acovia/advancement/item_hook/use_control_panel.json`
-- `data/acovia/predicate/has_control_panel_mainhand.json`
-- `data/acovia/predicate/has_control_panel_offhand.json`
+- `data/acovia/advancement/item_hook/rearm_control_panel.json`
 - `data/acovia/item_modifier/armed_control_panel.json`
+- `data/acovia/item_modifier/rearm_control_panel.json`
 
 ## 说明
 
-- 控制面板是附魔书（无 stored enchantments），用 `minecraft:item_model` 渲染成下界之星，只靠 `acovia:control_panel` custom data 识别，不看物品 id。`minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发；`use_remainder` 在同槽位放回惰性副本，hook 打标签并调度下一 tick 的重激活函数把 `consumable` 和 `use_remainder` 补回去。面板不再占用 `command_poi`，也不依赖 `poi_command/restore_*`。如果 1 tick 重激活因为掉线丢失，`load` 会在重启/reload 后恢复所有在线玩家的面板，`clear_hook` 每 60 秒兜底重激活仍带 `acovia_rearm` 标签的玩家；管理员也可以执行 `function acovia:item/arm_control_panel` 手动恢复所有在线玩家的面板。`command_poi == 0` 仍是「未初始化」的唯一判据；`/trigger command_poi set 0` 会重复执行幂等的初始化。
+- 控制面板是附魔书（无 stored enchantments），用 `minecraft:item_model` 渲染成下界之星，只靠 `acovia:control_panel` custom data 识别，不看物品 id。`minecraft:consumable`（0 秒、无动画）配合 `minecraft:consume_item` 触发；`use_remainder` 在同槽位放回同 custom data、但没有 `consumable` / `use_remainder` 的未 armed 副本，同一 tick 内的 `inventory_changed` 钩子用 `minecraft:filtered` 命中任何控制面板并补回 armed 状态，整个背包都会被扫到。因此不需要 tag、不需要 `schedule`，也不会出现跨 tick 的未 armed 状态；旧版本面板、掉到地上或放进箱子的面板在重新进入背包时也会自动升级/恢复。`load` 仍会调用 `acovia:item/arm_control_panel` 兜底修复重启/reload 时已经在线的玩家。`command_poi == 0` 仍是「未初始化」的唯一判据；`/trigger command_poi set 0` 会重复执行幂等的初始化。
 - `load` 会把 `sendCommandFeedback` 设为 `false`，用于隐藏菜单按钮 `trigger` 命令的聊天反馈；如果服务器需要命令反馈，可改回 `true`。
 - `/transfer` 需要 `server.properties` 中的 `function-permission-level=3`；这是原版命令权限限制，不是数据包能绕过的。
 - 版本按参考数据包使用 pack format `121`（Minecraft 26.x）。
